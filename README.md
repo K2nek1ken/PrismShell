@@ -42,7 +42,7 @@ One visual style throughout (Material 3 Expressive with our own twists), real bl
 ## Install
 
 ```sh
-git clone https://github.com/USER/prismshell.git
+git clone https://github.com/K2nek1ken/prismshell.git
 cd prismshell
 bash install.sh
 ```
@@ -91,7 +91,7 @@ PrismShell — шелл для Wayland на Rust (тулкит Аманэ леж
 Установка:
 
 ```sh
-git clone https://github.com/USER/prismshell.git && cd prismshell && bash install.sh
+git clone https://github.com/K2nek1ken/prismshell.git && cd prismshell && bash install.sh
 ```
 
 Скрипт ставит недостающие пакеты, собирает mango с нашим патчем и сам шелл. Если конфига mango ещё нет, он кладёт стартовый.

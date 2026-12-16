@@ -1,0 +1,12 @@
+[Nemo Action]
+# «Распаковать сюда» (nyarc): рядом с архивом; внутри одна папка — как есть, иначе — в папку с именем архива
+# "Extract here" (nyarc): next to the archive; one folder inside goes as is, otherwise into a folder named after the archive
+Name=Extract Here
+Name[ru]=Распаковать сюда
+Comment=Extract the archive next to it
+Comment[ru]=Распаковать архив рядом с ним
+Exec=sh -c 'exec sh "$HOME/.local/share/prismshell/files/nyarc.sh" extractHere "$@"' sh %F
+Icon-Name=extract-archive
+Selection=notnone
+Mimetypes=application/zip;application/x-7z-compressed;application/vnd.rar;application/x-rar;application/x-rar-compressed;application/x-tar;application/x-compressed-tar;application/x-bzip-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/x-lzma-compressed-tar;application/gzip;application/x-gzip;application/x-bzip2;application/x-xz;application/zstd;application/vnd.ms-cab-compressed;application/x-cpio;application/x-lha;application/java-archive;application/x-iso9660-image;application/x-cd-image;
+Dependencies=7z;

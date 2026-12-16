@@ -1,0 +1,22 @@
+Значки в этой папке нарисованы для prismshell: простые плоские формы на сетке 24×24 (круги, пилюли, скруглённые
+прямоугольники, толстые линии с круглыми концами), просветы — выбивкой контуров. Генератор — tools/icons (full.py рисует
+все, geo.py и clip.py — формы и выбивка). Лицензия — как у prismshell.
+The icons in this folder are drawn for prismshell: simple flat forms on a 24×24 grid (circles, pills, rounded rectangles, thick
+round-capped lines), gaps made by knocking the outlines out. The generator is in tools/icons (full.py draws them all, geo.py
+and clip.py are the forms and the knock-out). Licensed as prismshell.
+
+Рисунки неко (не из генератора): bat_bolt, bat_eye, bat_face, bat_plug, thermo, thermo_a, thermo_b, start_gear, settings,
+edit, marker, counter.
+neko's drawings (not from the generator): bat_bolt, bat_eye, bat_face, bat_plug, thermo, thermo_a, thermo_b, start_gear,
+settings, edit, marker, counter.
+
+Найдены неко на Flaticon (14.11): pets и wrench — автор Magnific, лицензия Flaticon «бесплатно с указанием авторства»
+(ссылка на автора обязательна). Неко векторизовал PNG в Grafika; шелл только вписал их в 24×24.
+  pets   — «Pawprint» by Magnific, https://www.flaticon.com/free-icon/pawprint_22744
+  wrench — «Adjustable wrench» by Magnific, https://www.flaticon.com/free-icon/adjustable-wrench_2930374
+Found by neko on Flaticon (14 Nov): pets and wrench, by Magnific, under Flaticon's free license with attribution (a credit
+link is required). neko vectorised the PNGs in Grafika; the shell only framed them into 24×24.
+
+Прежний набор был основан на Material Symbols (Rounded, fill) от Google, Apache License 2.0 —
+https://github.com/google/material-design-icons — из него больше ничего не осталось.
+The previous set was based on Google's Material Symbols (Rounded, fill), Apache License 2.0; nothing of it remains.
