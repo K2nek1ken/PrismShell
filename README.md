@@ -12,6 +12,14 @@ One visual style throughout (Material 3 Expressive with our own twists), real bl
 <!-- screenshots: put images into docs/screenshots/ and link them here -->
 <!-- ![desktop](docs/screenshots/desktop.png) -->
 
+![desktop](docs/screenshots/1.png)
+![settings](docs/screenshots/2.png)
+![player](docs/screenshots/3.png)
+![dashboard](docs/screenshots/4.png)
+![QS](docs/screenshots/5.png)
+![WiFi](docs/screenshots/6.png)
+![menu](docs/screenshots/7.png)
+
 ## What's inside
 
 - **Frame and bar:** a screen frame with a bottom bar, workspaces, tray, system monitor and clock.
@@ -34,7 +42,7 @@ One visual style throughout (Material 3 Expressive with our own twists), real bl
 ## Install
 
 ```sh
-git clone https://github.com/K2nek1ken/prismshell.git
+git clone https://github.com/USER/prismshell.git
 cd prismshell
 bash install.sh
 ```
@@ -83,7 +91,7 @@ PrismShell — шелл для Wayland на Rust (тулкит Аманэ леж
 Установка:
 
 ```sh
-git clone https://github.com/K2nek1ken/prismshell.git && cd prismshell && bash install.sh
+git clone https://github.com/USER/prismshell.git && cd prismshell && bash install.sh
 ```
 
 Скрипт ставит недостающие пакеты, собирает mango с нашим патчем и сам шелл. Если конфига mango ещё нет, он кладёт стартовый.
