@@ -1,0 +1,199 @@
+use vello::wgpu::util::{BufferInitDescriptor, DeviceExt};
+use vello::wgpu::{
+    BindGroupDescriptor, BindGroupEntry, BindGroupLayout, BindGroupLayoutDescriptor,
+    BindGroupLayoutEntry, BindingResource, BindingType, BlendState, BufferBindingType,
+    BufferUsages, ColorTargetState, ColorWrites, CommandEncoder, Device, FragmentState, LoadOp,
+    Operations, PipelineLayoutDescriptor, RenderPassColorAttachment, RenderPassDescriptor,
+    RenderPipeline, RenderPipelineDescriptor, ShaderStages, StoreOp, TextureFormat,
+    TextureSampleType, TextureView, TextureViewDimension, VertexState, include_wgsl,
+};
+
+/*
+ * a fragment shader from passes.wgsl run once for every pixel of the target,
+ * reading one source texture of the same size and four settings numbers
+ */
+pub struct Pass {
+    pipeline: RenderPipeline,
+    inputs: BindGroupLayout,
+}
+
+impl Pass {
+    pub fn new(
+        device: &Device,
+        fragment: &str,
+        format: TextureFormat,
+        blend: Option<BlendState>,
+    ) -> Self {
+        Self::build(device, include_wgsl!("passes.wgsl"), fragment, format, blend)
+    }
+
+    // prismshell (patch 33): the perspective pass from warp.wgsl, its settings are twelve numbers / twelve settings numbers
+    pub fn warp(device: &Device, format: TextureFormat, blend: Option<BlendState>) -> Self {
+        Self::build(device, include_wgsl!("warp.wgsl"), "warp", format, blend)
+    }
+
+    fn build(
+        device: &Device,
+        shader: vello::wgpu::ShaderModuleDescriptor<'_>,
+        fragment: &str,
+        format: TextureFormat,
+        blend: Option<BlendState>,
+    ) -> Self {
+        let inputs = device.create_bind_group_layout(&BindGroupLayoutDescriptor {
+            label: None,
+            entries: &[source_entry(), settings_entry()],
+        });
+
+        let layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
+            label: None,
+            bind_group_layouts: &[Some(&inputs)],
+            immediate_size: 0,
+        });
+
+        let module = device.create_shader_module(shader);
+
+        let target = ColorTargetState {
+            format,
+            blend,
+            write_mask: ColorWrites::ALL,
+        };
+
+        let pipeline = device.create_render_pipeline(&RenderPipelineDescriptor {
+            label: None,
+            layout: Some(&layout),
+            vertex: VertexState {
+                module: &module,
+                entry_point: Some("vertex"),
+                compilation_options: Default::default(),
+                buffers: &[],
+            },
+            primitive: Default::default(),
+            depth_stencil: None,
+            multisample: Default::default(),
+            fragment: Some(FragmentState {
+                module: &module,
+                entry_point: Some(fragment),
+                compilation_options: Default::default(),
+                targets: &[Some(target)],
+            }),
+            multiview_mask: None,
+            cache: None,
+        });
+
+        Self { pipeline, inputs }
+    }
+
+    pub fn run(
+        &self,
+        device: &Device,
+        encoder: &mut CommandEncoder,
+        source: &TextureView,
+        target: &TextureView,
+        settings: [f32; 4],
+    ) {
+        self.run_with(device, encoder, source, target, &settings, None);
+    }
+
+    // prismshell: only the pixels inside the box are touched (x, y, width, height)
+    pub fn run_in(
+        &self,
+        device: &Device,
+        encoder: &mut CommandEncoder,
+        source: &TextureView,
+        target: &TextureView,
+        settings: [f32; 4],
+        rect: [u32; 4],
+    ) {
+        self.run_with(device, encoder, source, target, &settings, Some(rect));
+    }
+
+    // prismshell (patch 33): any number of settings (a whole number of vec4s), only inside `rect` when given
+    pub fn run_with(
+        &self,
+        device: &Device,
+        encoder: &mut CommandEncoder,
+        source: &TextureView,
+        target: &TextureView,
+        settings: &[f32],
+        rect: Option<[u32; 4]>,
+    ) {
+        let settings: Vec<u8> = settings
+            .iter()
+            .flat_map(|value| value.to_ne_bytes())
+            .collect();
+
+        let settings = device.create_buffer_init(&BufferInitDescriptor {
+            label: None,
+            contents: &settings,
+            usage: BufferUsages::UNIFORM,
+        });
+
+        let inputs = device.create_bind_group(&BindGroupDescriptor {
+            label: None,
+            layout: &self.inputs,
+            entries: &[
+                BindGroupEntry {
+                    binding: 0,
+                    resource: BindingResource::TextureView(source),
+                },
+                BindGroupEntry {
+                    binding: 1,
+                    resource: settings.as_entire_binding(),
+                },
+            ],
+        });
+
+        // the target keeps what it had, the blend state decides how the new pixels land on it
+        let attachment = RenderPassColorAttachment {
+            view: target,
+            depth_slice: None,
+            resolve_target: None,
+            ops: Operations {
+                load: LoadOp::Load,
+                store: StoreOp::Store,
+            },
+        };
+
+        let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+            color_attachments: &[Some(attachment)],
+            ..Default::default()
+        });
+
+        pass.set_pipeline(&self.pipeline);
+
+        pass.set_bind_group(0, &inputs, &[]);
+
+        if let Some([x, y, width, height]) = rect {
+            pass.set_scissor_rect(x, y, width, height);
+        }
+
+        // three corners make one triangle that covers the whole target
+        pass.draw(0..3, 0..1);
+    }
+}
+
+fn source_entry() -> BindGroupLayoutEntry {
+    BindGroupLayoutEntry {
+        binding: 0,
+        visibility: ShaderStages::FRAGMENT,
+        ty: BindingType::Texture {
+            sample_type: TextureSampleType::Float { filterable: false },
+            view_dimension: TextureViewDimension::D2,
+            multisampled: false,
+        },
+        count: None,
+    }
+}
+
+fn settings_entry() -> BindGroupLayoutEntry {
+    BindGroupLayoutEntry {
+        binding: 1,
+        visibility: ShaderStages::FRAGMENT,
+        ty: BindingType::Buffer {
+            ty: BufferBindingType::Uniform,
+            has_dynamic_offset: false,
+            min_binding_size: None,
+        },
+        count: None,
+    }
+}
